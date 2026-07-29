@@ -2,7 +2,7 @@ version: "3.9"
 
 services:
 
-web:
+  web:
     build: .
     container_name: php_web
     ports:
@@ -11,37 +11,40 @@ web:
       - ./www:/var/www/html
     depends_on:
       - mysql
-mysql:
+
+  mysql:
     image: mysql:8.4
     container_name: mysql_db
     restart: always
-    
+
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MSYQL_DATABASE: sistema
+      MYSQL_DATABASE: sistema
       MYSQL_USER: usuario
-      MYSQL_PASSOWORD: senha
+      MYSQL_PASSWORD: senha
+
     ports:
-    - "3306:3306"
+      - "3306:3306"
 
     volumes:
-    - mysql_data:/var/lib/mysql
+      - mysql_data:/var/lib/mysql
 
-phpmyadmin:
+  phpmyadmin:
     image: phpmyadmin/phpmyadmin
 
     container_name: phpmyadmin
-    
+
     restart: always
 
-    ports: 
-    - "8080:80" 
+    ports:
+      - "8080:80"
 
     environment:
       PMA_HOST: mysql
       MYSQL_ROOT_PASSWORD: root
+
     depends_on:
       - mysql
+
 volumes:
-  mysql_data      
-  
+  mysql_data:
