@@ -1,50 +1,50 @@
-version: "3.9"
-
 services:
 
-  web:
+  # Servico 1 - Ambiente Java
+  java-app:
     build: .
-    container_name: php_web
-    ports:
-      - "80:80"
+    container_name: dockerjavajoao
+    working_dir: /app
     volumes:
-      - ./www:/var/www/html
+      - ./app:/app
+    tty: true
+    stdin_open: true
     depends_on:
-      - mysql
+      - postgres
+    networks:
+      - dev_network
 
-  mysql:
-    image: mysql:8.4
-    container_name: mysql_db
+  # Servico 2 - PostgreSQL
+  postgres:
+    image: postgres:16
+    container_name: postgres_db
     restart: always
-
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: sistema
-      MYSQL_USER: usuario
-      MYSQL_PASSWORD: senha
-
+      POSTGRES_USER: joao
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: bancojoao
     ports:
-      - "3306:3306"
-
+      - "5432:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - ./banco:/var/lib/postgresql/data
+    networks:
+      - dev_network
 
-  phpmyadmin:
-    image: phpmyadmin/phpmyadmin
-
-    container_name: phpmyadmin
-
+  # Servico 3 - pgAdmin
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin_web
     restart: always
-
-    ports:
-      - "8080:80"
-
     environment:
-      PMA_HOST: mysql
-      MYSQL_ROOT_PASSWORD: root
-
+      PGADMIN_DEFAULT_EMAIL: joaoalves.aws@outlook.com
+      PGADMIN_DEFAULT_PASSWORD: 1234
+    ports:
+      - "5050:80"
     depends_on:
-      - mysql
+      - postgres
+    networks:
+      - dev_network
 
-volumes:
-  mysql_data:
+networks:
+  dev_network:
+    driver: bridge

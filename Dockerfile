@@ -1,9 +1,22 @@
-FROM php:8.3-apache
+# Imagem oficial do Java (JDK 21 - Eclipse Temurin)
+FROM eclipse-temurin:21-jdk
 
-RUN docker-php-ext-install mysqli pdo pdo_mysql
+# Metadados
+LABEL maintainer="Joao"
+LABEL description="Ambiente de desenvolvimento Java padronizado (JDK + Maven)"
 
-RUN a2enmod rewrite
+# Instala o Maven (facilita build/execucao de projetos Java)
+RUN apt-get update && \
+    apt-get install -y maven && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
 
-COPY php.ini /usr/local/etc/php/
+# Diretorio de trabalho da aplicacao
+WORKDIR /app
 
-WORKDIR /var/www/html
+# Copia os arquivos do projeto (quando existirem) para dentro do container
+COPY ./app /app
+
+# Mantem o container em execucao, pronto para receber comandos
+# (o desenvolvedor entra no container via 'docker exec' para compilar/rodar o projeto)
+CMD ["tail", "-f", "/dev/null"]
